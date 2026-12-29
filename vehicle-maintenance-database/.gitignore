@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+backups/*
+!backups/.gitkeep
+local-data/
+.supabase/
+supabase/.temp/
+supabase/.branches/
+test-results.json

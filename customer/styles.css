@@ -114,8 +114,20 @@ label { display: grid; gap: 4px; font-weight: 600; font-size: 12px; }
 @media (min-width: 600px) {
   body { height: 100dvh; overflow: hidden; background: radial-gradient(ellipse at top, #e2eaf5, #c8d4e4); }
   .phone { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(var(--preview-scale, 1)); width: 400px; height: 840px; padding: 9px; border: 1px solid #424956; border-radius: 46px; background: #161b24; box-shadow: 0 12px 36px #18263b40; }
-  .phone:has(.splash-screen) { padding: 6px; border: 0; border-radius: 0; background: #222; box-shadow: none; }
-  .screen.splash-screen { border-radius: 0; }
+  .screen.splash-screen { position: relative; background: #192443; }
+  .screen.splash-screen .home-indicator { display: block; background: #c0c9d9; }
+  .screen.splash-screen::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 75px;
+    height: 19px;
+    border-radius: 20px;
+    background: #161b24;
+    pointer-events: none;
+  }
   .splash-screen .wordmark { font-size: 33px; }
   .screen { border-radius: 36px; }
   .status-bar { position: relative; display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; height: 30px; padding: 0 22px; font-size: 11px; font-weight: 700; }

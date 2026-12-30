@@ -173,6 +173,7 @@ function render() {
   const [page, id] = path.split('/');
   const activePage = ['vehicle', 'edit'].includes(page) ? 'vehicles' : page;
   main.replaceChildren();
+  document.querySelector('.screen-content').scrollTop = 0;
   document.querySelectorAll('nav a').forEach((a) => {
     if (a.hash === `#/${activePage}`) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -187,6 +188,5 @@ function render() {
 
 window.addEventListener('hashchange', () => {
   render();
-  window.scrollTo(0, 0);
 });
 render();

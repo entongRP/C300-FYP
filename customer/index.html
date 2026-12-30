@@ -16,7 +16,14 @@
     <symbol id="bell" viewBox="0 0 24 24"><path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4zM10 20h4"/></symbol>
     <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-8 16-8 16 0"/></symbol>
   </svg>
+  <div class="phone" aria-label="Customer mobile app">
+    <div class="screen">
+      <div class="status-bar" aria-hidden="true"><span>9:41</span><span class="camera"></span><span>● ▰</span></div>
+      <div class="screen-content">
   <header class="top"><div class="brand"><svg class="icon" aria-hidden="true"><use href="#car"/></svg><div><h1>Vehicle Maintenance</h1><p>Customer</p></div></div></header>
+  <p class="demo">Demo mode · Sample data resets when you refresh.</p>
+  <main id="main"></main>
+      </div>
   <nav aria-label="Customer">
     <a href="#/home"><svg class="icon" aria-hidden="true"><use href="#house"/></svg><span>Home</span></a>
     <a href="#/vehicles"><svg class="icon" aria-hidden="true"><use href="#car"/></svg><span>Vehicles</span></a>
@@ -25,8 +32,9 @@
     <a href="#/reminders"><svg class="icon" aria-hidden="true"><use href="#bell"/></svg><span>Reminders</span></a>
     <a href="#/profile"><svg class="icon" aria-hidden="true"><use href="#person"/></svg><span>Profile</span></a>
   </nav>
-  <p class="demo">Demo mode · Sample data resets when you refresh.</p>
-  <main id="main"></main>
+      <div class="home-indicator" aria-hidden="true"></div>
+    </div>
+  </div>
   <script type="module" src="app.js"></script>
 </body>
 </html>

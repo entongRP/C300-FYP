@@ -2,6 +2,8 @@
 
 This starter contains mobile-first customer pages using plain HTML, CSS and JavaScript. It uses a fixed bottom navigation bar, touch-sized controls and a single column layout that also works on larger screens. It runs in a mobile browser.
 
+On a desktop browser, the pages appear inside a phone frame. On a phone, the app fills the screen. The frame is a preview of the same interactive pages.
+
 - `index.html` contains the page layout and navigation.
 - `styles.css` contains the visual styles.
 - `app.js` contains the pages, forms and navigation.

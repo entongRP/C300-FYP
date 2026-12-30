@@ -2,36 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#1f3a5f">
-  <title>Customer | Vehicle Maintenance App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#192443">
+  <title>DriveSync | Customer</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
-    <symbol id="car" viewBox="0 0 24 24"><path d="m4 11 2-6h12l2 6M3 12h18v6H3zM6 18v2m12-2v2M6 14h2m8 0h2"/></symbol>
-    <symbol id="house" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3zM9 20v-8h6v8"/></symbol>
-    <symbol id="book" viewBox="0 0 24 24"><path d="M4 4h13a3 3 0 0 1 3 3v13H6a2 2 0 0 1-2-2zM4 16h16M8 8h8"/></symbol>
-    <symbol id="calendar" viewBox="0 0 24 24"><path d="M4 6h16v15H4zM8 3v6m8-6v6M4 11h16"/></symbol>
-    <symbol id="bell" viewBox="0 0 24 24"><path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4zM10 20h4"/></symbol>
-    <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-8 16-8 16 0"/></symbol>
-  </svg>
-  <div class="phone" aria-label="Customer mobile app">
+  <div class="phone">
     <div class="screen">
       <div class="status-bar" aria-hidden="true"><span>9:41</span><span class="camera"></span><span>● ▰</span></div>
-      <div class="screen-content">
-  <header class="top"><div class="brand"><svg class="icon" aria-hidden="true"><use href="#car"/></svg><div><h1>Vehicle Maintenance</h1><p>Customer</p></div></div></header>
-  <p class="demo">Demo mode · Sample data resets when you refresh.</p>
-  <main id="main"></main>
+      <div class="screen-content" id="scroll">
+        <header id="toolbar"></header>
+        <main id="main"></main>
       </div>
-  <nav aria-label="Customer">
-    <a href="#/home"><svg class="icon" aria-hidden="true"><use href="#house"/></svg><span>Home</span></a>
-    <a href="#/vehicles"><svg class="icon" aria-hidden="true"><use href="#car"/></svg><span>Vehicles</span></a>
-    <a href="#/booklet"><svg class="icon" aria-hidden="true"><use href="#book"/></svg><span>Booklet</span></a>
-    <a href="#/booking"><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg><span>Booking</span></a>
-    <a href="#/reminders"><svg class="icon" aria-hidden="true"><use href="#bell"/></svg><span>Reminders</span></a>
-    <a href="#/profile"><svg class="icon" aria-hidden="true"><use href="#person"/></svg><span>Profile</span></a>
-  </nav>
+      <nav id="tabs" aria-label="Customer"></nav>
       <div class="home-indicator" aria-hidden="true"></div>
     </div>
   </div>

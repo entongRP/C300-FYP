@@ -1,16 +1,21 @@
-# Customer mobile website
+# DriveSync customer preview
 
-This starter contains mobile-first customer pages using plain HTML, CSS and JavaScript. It uses a fixed bottom navigation bar, touch-sized controls and a single column layout that also works on larger screens. It runs in a mobile browser.
+Mobile-first HTML, CSS and JavaScript screens based on the supplied DriveSync Figma screenshots.
 
-On a desktop browser, the pages appear inside a phone frame. On a phone, the app fills the screen. The frame is a preview of the same interactive pages.
+The preview includes My Vehicles, vehicle editing and overview, Service Booklet with a calendar, appointment booking, maintenance reminders, profile management and a scripted chat demo. Welcome, login and registration are visual previews accessible from the menu on a detail page.
 
-- `index.html` contains the page layout and navigation.
-- `styles.css` contains the visual styles.
-- `app.js` contains the pages, forms and navigation.
-- `data.js` contains sample customer data.
+## Run locally
 
-The starter includes vehicle management and overview, a service booklet, appointment requests, reminders and a profile page.
+From the repository root, run `python -m http.server 8000`, then open `http://localhost:8000/customer/`.
 
-To run it locally, open a terminal in the repository root and run `python -m http.server 8000`. Then open `http://localhost:8000/customer/` in your browser.
+Desktop browsers show the interactive phone frame. On a phone, the screens fill the display.
 
-Changes use sample data in memory and reset when the page is refreshed. Appointment requests are not sent to the workshop. The team can connect the pages to the shared database as a later integration step.
+## Files
+
+- `index.html` contains the phone shell and screen layout.
+- `styles.css` contains the mobile styles.
+- `app.js` contains screen rendering and demo interactions.
+- `data.js` contains sample data.
+- `car.svg` is an original car illustration used in place of the reference photo.
+
+Changes reset on refresh. Bookings, account screens and chat are previews and do not connect to the workshop or database. Vehicle part percentages are sample values.

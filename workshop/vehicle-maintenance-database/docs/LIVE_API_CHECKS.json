@@ -1,0 +1,21 @@
+{
+  "project_url": "https://fjajtlrkzhkonfjsziny.supabase.co",
+  "run_at": "2026-12-24T08:36:40.557Z",
+  "checks": [
+    {
+      "name": "Auth settings endpoint is reachable",
+      "status": 200,
+      "result": "PASS"
+    },
+    {
+      "name": "Anonymous vehicle data is denied",
+      "status": 401,
+      "result": "PASS"
+    },
+    {
+      "name": "Anonymous workshop metrics RPC is denied",
+      "status": 401,
+      "result": "PASS"
+    }
+  ]
+}

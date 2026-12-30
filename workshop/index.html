@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workshop | Vehicle Maintenance App</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Vehicle Maintenance App</h1>
+    <p>Workshop</p>
+  </header>
+  <nav id="nav" aria-label="Workshop" hidden>
+    <a href="#/dashboard">Dashboard</a>
+    <a href="#/bookings">Bookings</a>
+    <a href="#/vehicles">Vehicles</a>
+    <a href="#/service">Record service</a>
+    <a href="#/followups">Follow-ups</a>
+    <button id="signout" type="button" class="link">Sign out</button>
+  </nav>
+  <p id="demo" class="demo" hidden>Demo mode: sample data only. Changes are lost when you refresh.</p>
+  <main id="main"><p>Loading…</p></main>
+  <dialog id="dialog"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

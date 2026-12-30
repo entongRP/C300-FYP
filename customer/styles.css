@@ -69,8 +69,45 @@ label { display: grid; gap: 4px; font-weight: 600; font-size: 12px; }
 .wordmark span:last-child { color: #0089ff; }
 .entry-screen .screen-content { display: flex; flex-direction: column; background: #fafafa; }
 .entry-screen main { display: flex; flex: 1; flex-direction: column; width: 100%; padding: 16px 22px 20px; }
-.splash-screen .screen-content { background: radial-gradient(ellipse at 50% 47%, #354367, #192443 55%); color: white; }
-.splash-screen .wordmark { color: white; }
+.splash-screen .screen-content { position: relative; overflow: hidden; background: #192443; color: white; }
+.splash-screen .status-bar, .splash-screen .home-indicator { display: none; }
+.splash-screen main { position: relative; padding: 0; }
+.splash-screen .splash { position: relative; display: block; overflow: hidden; }
+.splash-screen .splash::before {
+  content: '';
+  position: absolute;
+  top: 22%;
+  left: 13%;
+  width: 74%;
+  height: 45%;
+  background: radial-gradient(ellipse at 50% 40%, #526080 0%, #384664 45%, #263250 72%, transparent 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 48%, 40% 100%, 0 50%);
+  filter: blur(5px);
+}
+.splash-screen .logo-tile {
+  position: absolute;
+  z-index: 1;
+  top: 46.5%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 46%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 3%;
+  border-radius: 22%;
+  background: linear-gradient(#fff, #f6f6f6);
+  box-shadow: 0 0 12px 5px #10182a80, inset 0 0 10px #0003;
+}
+.splash-screen .wordmark {
+  position: absolute;
+  top: 69.5%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  font-size: clamp(24px, 8.5vw, 34px);
+  white-space: nowrap;
+}
 .splash, .overview { display: flex; flex: 1; flex-direction: column; justify-content: center; align-items: center; gap: 12px; text-align: center; }
 .overview { padding-bottom: 8%; }
 .overview .primary { margin-top: 4px; }
@@ -88,6 +125,9 @@ label { display: grid; gap: 4px; font-weight: 600; font-size: 12px; }
 @media (min-width: 600px) {
   body { height: 100dvh; overflow: hidden; background: radial-gradient(ellipse at top, #e2eaf5, #c8d4e4); }
   .phone { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(var(--preview-scale, 1)); width: 400px; height: 840px; padding: 9px; border: 1px solid #424956; border-radius: 46px; background: #161b24; box-shadow: 0 12px 36px #18263b40; }
+  .phone:has(.splash-screen) { padding: 6px; border: 0; border-radius: 0; background: #222; box-shadow: none; }
+  .splash-screen { border-radius: 0; }
+  .splash-screen .wordmark { font-size: 33px; }
   .screen { border-radius: 36px; }
   .status-bar { position: relative; display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; height: 30px; padding: 0 22px; font-size: 11px; font-weight: 700; }
   .camera { position: absolute; left: 50%; transform: translateX(-50%); width: 75px; height: 19px; border-radius: 20px; background: #161b24; }

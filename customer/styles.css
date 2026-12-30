@@ -71,11 +71,20 @@ label { display: grid; gap: 4px; font-weight: 600; font-size: 12px; }
 .entry-screen .wordmark { color: white; }
 .entry-fields { text-align: left; }
 @media (min-width: 600px) {
-  body { display: grid; place-items: center; background: radial-gradient(ellipse at top, #e2eaf5, #c8d4e4); }
-  .phone { width: 400px; height: min(840px, calc(100dvh - 40px)); padding: 9px; border: 1px solid #424956; border-radius: 46px; background: #161b24; box-shadow: 0 24px 60px #18263b40; }
+  body { display: grid; place-items: center; min-height: 100dvh; background: radial-gradient(ellipse at top, #e2eaf5, #c8d4e4); }
+  .phone { width: clamp(400px, 47.6dvh, 560px); height: calc(100dvh - 12px); padding: 9px; border: 1px solid #424956; border-radius: 46px; background: #161b24; box-shadow: 0 12px 36px #18263b40; }
   .screen { border-radius: 36px; }
   .status-bar { position: relative; display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; height: 30px; padding: 0 22px; font-size: 11px; font-weight: 700; }
   .camera { position: absolute; left: 50%; transform: translateX(-50%); width: 75px; height: 19px; border-radius: 20px; background: #161b24; }
   .home-indicator { display: block; flex-shrink: 0; width: 100px; height: 4px; margin: 4px auto 7px; border-radius: 4px; background: #1c2430; }
   #tabs { padding-bottom: 3px; }
+}
+@media (min-width: 600px) and (min-height: 950px) {
+  body { font-size: 16px; }
+  h1 { font-size: 26px; }
+  h2 { font-size: 20px; }
+  h3 { font-size: 16px; }
+  .muted, small, label { font-size: 14px; }
+  #tabs a, .badge { font-size: 12px; }
+  .icon { width: 27px; height: 27px; }
 }

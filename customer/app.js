@@ -363,4 +363,11 @@ function render() {
   (Object.hasOwn(pages, page) ? pages[page] : home)();
 }
 window.addEventListener('hashchange', render);
+// Scale the complete phone preview to fit the desktop viewport.
+function fitPreview() {
+  const scale = Math.max(0.1, Math.min((window.innerWidth - 32) / 400, (window.innerHeight - 12) / 840));
+  document.documentElement.style.setProperty('--preview-scale', String(scale));
+}
+window.addEventListener('resize', fitPreview);
+fitPreview();
 render();

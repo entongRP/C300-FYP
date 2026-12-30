@@ -1,6 +1,9 @@
 -- Run as project owner after installation. Temporary test users and data are
 -- created inside ONE transaction and rolled back. Never remove the rollback.
 begin;
+
+-- Create two customers (a and b) and one staff member. Their IDs are kept in
+-- transaction-local settings, so every step below can read them.
 select set_config('app.smoke.a',gen_random_uuid()::text,true),
        set_config('app.smoke.b',gen_random_uuid()::text,true),
        set_config('app.smoke.staff',gen_random_uuid()::text,true);
@@ -12,6 +15,7 @@ update public.profiles set role='staff' where id=current_setting('app.smoke.staf
 insert into public.vehicles(customer_id,vehicle_number,brand,model,manufacture_year,current_mileage)
 values(current_setting('app.smoke.b')::uuid,'T'||left(replace(gen_random_uuid()::text,'-',''),20),'Demo','Verification',2020,10000);
 
+-- Act as customer a: check data isolation, booking and blocked actions.
 select set_config('request.jwt.claim.sub',current_setting('app.smoke.a'),true),
        set_config('request.jwt.claims',jsonb_build_object('sub',current_setting('app.smoke.a'),'role','authenticated')::text,true);
 set local role authenticated;
@@ -52,6 +56,7 @@ begin
   exception when insufficient_privilege then null; end;
 end $$;
 
+-- Act as customer b: customer a's data must not be visible.
 select set_config('request.jwt.claim.sub',current_setting('app.smoke.b'),true),
        set_config('request.jwt.claims',jsonb_build_object('sub',current_setting('app.smoke.b'),'role','authenticated')::text,true);
 do $$ begin
@@ -59,6 +64,7 @@ do $$ begin
   if exists(select 1 from public.ai_messages where conversation_id=current_setting('app.smoke.conversation')::uuid) then raise exception 'FAIL: other customer saw AI messages'; end if;
 end $$;
 
+-- Act as staff: approve and complete the booking, but not read private AI messages.
 select set_config('request.jwt.claim.sub',current_setting('app.smoke.staff'),true),
        set_config('request.jwt.claims',jsonb_build_object('sub',current_setting('app.smoke.staff'),'role','authenticated')::text,true);
 do $$
@@ -72,6 +78,8 @@ begin
   if (select current_mileage from public.vehicles where id=v) <> 10100 then raise exception 'FAIL: service mileage'; end if;
   if not exists(select 1 from public.service_record_parts where service_record_id=job) then raise exception 'FAIL: replaced parts'; end if;
 end $$;
+
+-- Act as a visitor who is not signed in: all access must be refused.
 reset role;
 select set_config('request.jwt.claim.sub','',true),set_config('request.jwt.claims','{"role":"anon"}',true);
 set local role anon;
@@ -81,5 +89,7 @@ do $$ begin
     raise exception 'FAIL: anonymous data access';
   exception when insufficient_privilege then null; end;
 end $$;
+
+-- Remove all the test data.
 reset role;
 rollback;

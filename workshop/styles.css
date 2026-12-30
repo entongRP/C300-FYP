@@ -1,53 +1,348 @@
-:root { --navy: #1f3a5f; --line: #d9dfe7; --muted: #586474; --red: #b3261e; }
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1c2430; background: #f4f6f9; line-height: 1.45; }
-.top { padding: 20px 16px; text-align: center; color: #fff; background: var(--navy); }
-.top h1, .top p { margin: 0; }
-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 0 16px; background: #fff; border-bottom: 1px solid var(--line); }
-nav a, .link { padding: 12px 14px; color: var(--navy); background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; text-decoration: none; }
-nav a[aria-current] { border-color: var(--navy); font-weight: 600; }
-.demo { margin: 0; padding: 8px 16px; text-align: center; background: #fff3cd; color: #5c4400; }
-main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
-a { color: #1d5fa8; }
-h2 { margin: 8px 0 16px; }
-h3 { margin: 0 0 12px; }
-.card { display: block; margin-bottom: 20px; padding: 20px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
-.tile { margin: 0; color: inherit; text-decoration: none; }
-.tile strong { display: block; font-size: 2rem; color: var(--navy); }
-.scroll { overflow-x: auto; margin-bottom: 12px; }
-table { width: 100%; border-collapse: collapse; }
-th, td { padding: 10px 12px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
-th { font-size: .85rem; color: var(--muted); }
-small, .muted { color: var(--muted); }
-.badge { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: .85rem; white-space: nowrap; background: #e6e9ee; color: #3a4452; }
-.badge.approved, .badge.good, .badge.completed { background: #dcf3e3; color: #14572b; }
-.badge.pending, .badge.monitor { background: #fff0c9; color: #664b00; }
-.badge.in_progress, .badge.rescheduled { background: #dceafb; color: #174a83; }
-.badge.replace_soon, .badge.rejected { background: #fbe0de; color: #8c1d17; }
-button, .button { display: inline-block; padding: 10px 16px; font: inherit; color: #fff; background: var(--navy); border: 1px solid var(--navy); border-radius: 6px; cursor: pointer; text-decoration: none; }
-button:disabled { opacity: .55; cursor: wait; }
-.small { padding: 5px 10px; font-size: .9rem; }
-.secondary { color: var(--navy); background: #fff; }
-.danger { color: var(--red); background: #fff; border-color: var(--red); }
-button.link { color: var(--muted); }
-.actions { display: flex; flex-wrap: wrap; gap: 6px; }
-label { display: block; margin-bottom: 14px; font-weight: 600; }
-input, select, textarea { display: block; width: 100%; margin-top: 4px; padding: 9px; font: inherit; font-weight: 400; border: 1px solid #a9b4c2; border-radius: 6px; background: #fff; }
-textarea { min-height: 80px; }
-td select { width: auto; margin: 0; }
-.inline { max-width: 320px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 16px; }
-.line { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 12px; align-items: center; }
-fieldset { margin: 0 0 16px; padding: 16px; border: 1px solid var(--line); border-radius: 6px; }
-legend { font-weight: 600; }
-.total { align-self: center; font-size: 1.2rem; }
-.signin { max-width: 380px; margin: 24px auto; }
-.error-text { color: var(--red); }
-dialog { width: min(460px, 92vw); padding: 24px; border: 0; border-radius: 10px; }
-dialog::backdrop { background: rgb(15 25 40 / .5); }
-#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 90vw; padding: 12px 20px; color: #fff; background: #14572b; border-radius: 6px; visibility: hidden; }
-#toast.show { visibility: visible; }
-#toast.error { background: var(--red); }
-@media (max-width: 600px) { .line { grid-template-columns: 1fr 1fr; } }
+/* Styles for the workshop pages. */
+
+/* ---------- Colours and base ---------- */
+:root {
+  --navy: #1f3a5f;
+  --line: #d9dfe7;
+  --muted: #586474;
+  --red: #b3261e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Keeps hidden elements hidden even when another rule sets their display. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  color: #1c2430;
+  background: #f4f6f9;
+  line-height: 1.45;
+}
+
+/* ---------- Header and navigation ---------- */
+.top {
+  padding: 20px 16px;
+  text-align: center;
+  color: #fff;
+  background: var(--navy);
+}
+
+.top h1,
+.top p {
+  margin: 0;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 16px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+nav a,
+.link {
+  padding: 12px 14px;
+  color: var(--navy);
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  text-decoration: none;
+}
+
+nav a[aria-current] {
+  border-color: var(--navy);
+  font-weight: 600;
+}
+
+.demo {
+  margin: 0;
+  padding: 8px 16px;
+  text-align: center;
+  background: #fff3cd;
+  color: #5c4400;
+}
+
+/* ---------- Page layout and text ---------- */
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+a {
+  color: #1d5fa8;
+}
+
+h2 {
+  margin: 8px 0 16px;
+}
+
+h3 {
+  margin: 0 0 12px;
+}
+
+/* ---------- Cards and dashboard tiles ---------- */
+.card {
+  display: block;
+  margin-bottom: 20px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.tile {
+  margin: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tile strong {
+  display: block;
+  font-size: 2rem;
+  color: var(--navy);
+}
+
+/* ---------- Tables ---------- */
+/* Wide tables scroll sideways on small screens. */
+.scroll {
+  overflow-x: auto;
+  margin-bottom: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 10px 12px 10px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+small,
+.muted {
+  color: var(--muted);
+}
+
+/* ---------- Status badges ---------- */
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 99px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  background: #e6e9ee;
+  color: #3a4452;
+}
+
+.badge.approved,
+.badge.good,
+.badge.completed {
+  background: #dcf3e3;
+  color: #14572b;
+}
+
+.badge.pending,
+.badge.monitor {
+  background: #fff0c9;
+  color: #664b00;
+}
+
+.badge.in_progress,
+.badge.rescheduled {
+  background: #dceafb;
+  color: #174a83;
+}
+
+.badge.replace_soon,
+.badge.rejected {
+  background: #fbe0de;
+  color: #8c1d17;
+}
+
+/* ---------- Buttons ---------- */
+/* .button is for links that look like buttons. */
+button,
+.button {
+  display: inline-block;
+  padding: 10px 16px;
+  font: inherit;
+  color: #fff;
+  background: var(--navy);
+  border: 1px solid var(--navy);
+  border-radius: 6px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.small {
+  padding: 5px 10px;
+  font-size: 0.9rem;
+}
+
+.secondary {
+  color: var(--navy);
+  background: #fff;
+}
+
+.danger {
+  color: var(--red);
+  background: #fff;
+  border-color: var(--red);
+}
+
+button.link {
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---------- Forms ---------- */
+label {
+  display: block;
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 9px;
+  font: inherit;
+  font-weight: 400;
+  border: 1px solid #a9b4c2;
+  border-radius: 6px;
+  background: #fff;
+}
+
+textarea {
+  min-height: 80px;
+}
+
+td select {
+  width: auto;
+  margin: 0;
+}
+
+.inline {
+  max-width: 320px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 16px;
+}
+
+/* One replaced part on the Record service page. */
+.line {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+
+fieldset {
+  margin: 0 0 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+legend {
+  font-weight: 600;
+}
+
+.total {
+  align-self: center;
+  font-size: 1.2rem;
+}
+
+/* ---------- Sign-in ---------- */
+.signin {
+  max-width: 380px;
+  margin: 24px auto;
+}
+
+.error-text {
+  color: var(--red);
+}
+
+/* ---------- Dialog and messages ---------- */
+dialog {
+  width: min(460px, 92vw);
+  padding: 24px;
+  border: 0;
+  border-radius: 10px;
+}
+
+dialog::backdrop {
+  background: rgb(15 25 40 / 0.5);
+}
+
+/* Short message at the bottom of the page. app.js adds .show and .error. */
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  padding: 12px 20px;
+  color: #fff;
+  background: #14572b;
+  border-radius: 6px;
+  visibility: hidden;
+}
+
+#toast.show {
+  visibility: visible;
+}
+
+#toast.error {
+  background: var(--red);
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 600px) {
+  .line {
+    grid-template-columns: 1fr 1fr;
+  }
+}

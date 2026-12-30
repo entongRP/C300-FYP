@@ -7,10 +7,13 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <!-- app.js fills in the page content and shows or hides the elements marked "hidden". -->
   <header class="top">
     <h1>Vehicle Maintenance App</h1>
     <p>Workshop</p>
   </header>
+
+  <!-- Shown after sign-in. Each link opens a page in app.js. -->
   <nav id="nav" aria-label="Workshop" hidden>
     <a href="#/dashboard">Dashboard</a>
     <a href="#/bookings">Bookings</a>
@@ -19,10 +22,16 @@
     <a href="#/followups">Follow-ups</a>
     <button id="signout" type="button" class="link">Sign out</button>
   </nav>
+
+  <!-- Shown when config.js has no database key. -->
   <p id="demo" class="demo" hidden>Demo mode: sample data only. Changes are lost when you refresh.</p>
+
   <main id="main"><p>Loading…</p></main>
+
+  <!-- Used for pop-up forms and short status messages. -->
   <dialog id="dialog"></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
+
   <script type="module" src="app.js"></script>
 </body>
 </html>

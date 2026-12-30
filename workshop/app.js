@@ -38,6 +38,10 @@ const TZ = 'Asia/Singapore';
 const dateTime = (iso) =>
   new Date(iso).toLocaleString('en-SG', { timeZone: TZ, dateStyle: 'medium', timeStyle: 'short' });
 
+// 24-hour Singapore time, such as 14:00.
+const time = (iso) =>
+  new Date(iso).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
+
 // For date-only values (YYYY-MM-DD). Using UTC throughout stops the day from shifting.
 const date = (day) => {
   if (!day) return '–';
@@ -184,42 +188,96 @@ function openForm(title, body, submitLabel, onSubmit) {
   dialog.showModal();
 }
 
-// ---------- Dashboard page ----------
+// ---------- Overview page ----------
+// The current month in Singapore, starting on Sunday, with today highlighted.
+function calendar() {
+  const [year, month, currentDay] = singaporeDay(new Date()).split('-').map(Number);
+  // UTC dates are used only to work out the layout, so the time zone cannot shift them.
+  const firstDay = new Date(Date.UTC(year, month - 1, 1));
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const monthName = firstDay.toLocaleDateString('en-SG', { timeZone: 'UTC', month: 'long' });
+
+  // Blank cells before the 1st and after the last day complete the first and last weeks.
+  const cells = [
+    ...Array(firstDay.getUTCDay()).fill(null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
+  while (cells.length % 7) cells.push(null);
+
+  const cell = (day) => {
+    if (!day) return html`<td></td>`;
+    return html`<td><span ${day === currentDay ? html`aria-current="date"` : ''}>${day}</span></td>`;
+  };
+  const weeks = [];
+  for (let i = 0; i < cells.length; i += 7) {
+    weeks.push(html`<tr>${cells.slice(i, i + 7).map(cell)}</tr>`);
+  }
+  const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  return html`
+    <section class="calendar">
+      <h3><span>${monthName}</span><span aria-hidden="true">${month}</span></h3>
+      <table>
+        <thead>
+          <tr>${weekdays.map((name) => html`<th abbr="${name}">${name[0]}</th>`)}</tr>
+        </thead>
+        <tbody>${weeks}</tbody>
+      </table>
+    </section>`;
+}
+
 function dashboard() {
   const { metrics } = data;
-  const tiles = [
-    ['Pending bookings', metrics.pending_bookings, '#/bookings'],
-    ['Bookings this month', metrics.bookings_this_month, '#/bookings'],
-    ['Vehicles due for service', metrics.vehicles_with_due_reminders, '#/followups'],
-    ['Open follow-ups', metrics.open_followups, '#/followups'],
-  ].map(
-    ([label, count, href]) =>
-      html`<a class="card tile" href="${href}"><strong>${count}</strong>${label}</a>`,
-  );
 
-  const todaysBookings = data.appointments
+  const schedule = data.appointments
     .filter((a) => singaporeDay(a.scheduled_date) === singaporeDay(new Date()))
     .filter((a) => !['cancelled', 'rejected'].includes(a.status))
     .sort((a, b) => a.scheduled_date.localeCompare(b.scheduled_date))
-    .map((a) => [
-      dateTime(a.scheduled_date),
-      vehicleLink(a.vehicle_id),
-      typeName(a.service_type_id),
-      badge(a.status),
-    ]);
-  const commonServices = metrics.common_service_categories.map((c) => [c.name, c.services]);
+    .map((a) => {
+      const vehicle = vehicleOf(a.vehicle_id);
+      const model = vehicle ? `${vehicle.brand} ${vehicle.model}` : 'Archived vehicle';
+      return html`
+        <tr>
+          <td>${time(a.scheduled_date)}</td>
+          <td colspan="2">
+            ${ownerOf(vehicle)?.full_name || 'Customer'}
+            <small>Car model: ${model}</small>
+          </td>
+        </tr>`;
+    });
+  const emptySchedule = html`<tr><td colspan="3" class="muted">No appointments today.</td></tr>`;
+
+  // The orange dot appears only when there is something to act on.
+  const shortcut = (label, count, href) => html`
+    <a class="shortcut" href="${href}">
+      ${label} <span aria-hidden="true">⟶</span>
+      ${count > 0 ? html`<span class="dot"></span><span class="visually-hidden">${count}</span>` : ''}
+    </a>`;
 
   main.innerHTML = html`
-    <h2>Welcome, ${user.full_name || 'workshop user'}</h2>
-    <div class="tiles">${tiles}</div>
-    <section class="card">
-      <h3>Today's bookings</h3>
-      ${table(['Time', 'Vehicle', 'Service', 'Status'], todaysBookings, 'No bookings today.')}
+    <h2>Hello, ${user.full_name || 'workshop user'}</h2>
+    <div class="overview-top">
+      ${calendar()}
+      <section class="card month-total">
+        <h3>Total month's bookings</h3>
+        <strong>${metrics.bookings_this_month}</strong>
+      </section>
+    </div>
+    <h3 class="schedule-title">Today's schedule</h3>
+    <section class="card schedule">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Appointment</th>
+            <th><a class="button outline" href="#/bookings">View all</a></th>
+          </tr>
+        </thead>
+        <tbody>${schedule.length ? schedule : emptySchedule}</tbody>
+      </table>
     </section>
-    <section class="card">
-      <h3>Most common services</h3>
-      ${table(['Service', 'Jobs'], commonServices, 'No services recorded yet.')}
-    </section>`;
+    ${shortcut('Pending appointments', metrics.pending_bookings, '#/bookings?status=pending')}
+    ${shortcut('Customers due for service', metrics.vehicles_with_due_reminders, '#/followups')}`;
 }
 
 // ---------- Bookings page ----------
@@ -283,7 +341,15 @@ function changeBooking(button) {
   });
 }
 
-function bookings() {
+// Can be opened with ?status=<filter> to show a particular list.
+function bookings(params) {
+  const status = params?.get('status');
+  if (status) {
+    bookingFilter = status;
+    // Drop the parameter, so redrawing the page keeps any filter chosen later.
+    history.replaceState(null, '', '#/bookings');
+  }
+
   const matchesFilter = (a) => {
     if (bookingFilter === 'all') return true;
     if (bookingFilter === 'active') return ACTIVE.includes(a.status);
@@ -314,7 +380,7 @@ function bookings() {
   ];
 
   main.innerHTML = html`
-    <h2>Bookings</h2>
+    <h2>Appointments</h2>
     <label class="inline">Show
       <select id="filter">${options(filters, bookingFilter)}</select>
     </label>
@@ -329,7 +395,7 @@ function bookings() {
   });
 }
 
-// ---------- Vehicles pages ----------
+// ---------- Vehicles page ----------
 function vehicles() {
   main.innerHTML = html`
     <h2>Vehicles</h2>
@@ -374,6 +440,29 @@ function replacedParts(recordId) {
   return parts.join(', ') || '–';
 }
 
+// ---------- Service History page ----------
+// Every recorded service, newest first, with links to the vehicle pages.
+function serviceHistory() {
+  const headings = ['Date', 'Vehicle', 'Customer', 'Service', 'Parts replaced', 'Total'];
+  const rows = data.records.map((r) => [
+    date(r.service_date),
+    vehicleLink(r.vehicle_id),
+    ownerOf(vehicleOf(r.vehicle_id))?.full_name,
+    typeName(r.service_type_id),
+    replacedParts(r.id),
+    money(r.total_cost, r.currency),
+  ]);
+
+  main.innerHTML = html`
+    <h2>Service history</h2>
+    <p class="actions">
+      <a class="button" href="#/service">Record service</a>
+      <a class="button secondary" href="#/vehicles">View vehicles</a>
+    </p>
+    <section class="card">${table(headings, rows, 'No services recorded yet.')}</section>`;
+}
+
+// ---------- Vehicle details page ----------
 function vehicleDetail(id) {
   const vehicle = vehicleOf(id);
   if (!vehicle) {
@@ -470,13 +559,13 @@ function service(params) {
     main.innerHTML = html`
       <h2>Record service</h2>
       <p>This booking is ${status}, so it can't be completed.</p>
-      <a href="#/bookings">Back to bookings</a>`;
+      <a href="#/bookings">Back to appointments</a>`;
     return;
   }
 
   const intro = appointment
     ? `For the booking on ${dateTime(appointment.scheduled_date)}. Saving marks it as completed.`
-    : 'Walk-in service. To complete a booking, use the Complete button on the Bookings page.';
+    : 'Walk-in service. To complete a booking, use the Complete button on the Appointment page.';
   const vehicleId = appointment?.vehicle_id ?? params.get('vehicle') ?? '';
   const vehicleChoices = data.vehicles.map((v) => [
     v.id,
@@ -610,7 +699,15 @@ function service(params) {
   };
 }
 
-// ---------- Follow-ups page ----------
+// ---------- AI Management page ----------
+// Placeholder: the workshop site has no AI features yet.
+function aiManagement() {
+  main.innerHTML = html`
+    <h2>AI management</h2>
+    <section class="card"><p>This page isn't available yet.</p></section>`;
+}
+
+// ---------- Customer Metrics page ----------
 // Opens the new follow-up form, optionally with a vehicle already chosen.
 function addFollowup(vehicleId) {
   const vehicleChoices = data.vehicles.map((v) => [v.id, v.vehicle_number]);
@@ -669,8 +766,10 @@ function followups() {
         </select>`,
     ]);
 
+  const commonServices = data.metrics.common_service_categories.map((c) => [c.name, c.services]);
+
   main.innerHTML = html`
-    <h2>Follow-ups</h2>
+    <h2>Customer metrics</h2>
     <section class="card">
       <h3>Overdue vehicles</h3>
       ${table(overdueHeadings, overdueRows, 'No overdue vehicles.')}
@@ -683,6 +782,10 @@ function followups() {
       <h3>Follow-up list</h3>
       ${table(followupHeadings, followupRows, 'No follow-ups yet.')}
       <button id="new">New follow-up</button>
+    </section>
+    <section class="card">
+      <h3>Most common services</h3>
+      ${table(['Service', 'Jobs'], commonServices, 'No services recorded yet.')}
     </section>`;
 
   $('#new').onclick = () => addFollowup();
@@ -703,6 +806,7 @@ function followups() {
 // ---------- Sign-in page ----------
 function signIn(message = '') {
   $('#nav').hidden = true;
+  $('#profile').hidden = true;
   main.innerHTML = html`
     <form class="card signin">
       <h2>Workshop sign in</h2>
@@ -731,23 +835,28 @@ function signIn(message = '') {
 
 // ---------- Navigation and start-up ----------
 // Draws the page named in the URL hash, such as #/vehicles/<id> or #/service?vehicle=<id>.
-// Unknown pages fall back to the dashboard.
+// Unknown pages fall back to the overview.
 function route() {
   if (!data) return;
   const [path, query] = location.hash.replace(/^#\/?/, '').split('?');
   const [page, id] = path.split('/');
+  const params = new URLSearchParams(query);
   const pages = {
     dashboard,
-    bookings,
+    bookings: () => bookings(params),
+    history: serviceHistory,
     vehicles: () => (id ? vehicleDetail(id) : vehicles()),
-    service: () => service(new URLSearchParams(query)),
+    service: () => service(params),
+    ai: aiManagement,
     followups,
   };
   const current = Object.hasOwn(pages, page) ? page : 'dashboard';
 
-  // Highlight the current page in the navigation.
+  // Highlight the current page in the navigation. The vehicle and record service
+  // pages are opened from Service History, so they highlight that link.
+  const section = ['vehicles', 'service'].includes(current) ? 'history' : current;
   document.querySelectorAll('#nav a').forEach((link) => {
-    if (link.hash === `#/${current}`) link.setAttribute('aria-current', 'page');
+    if (link.hash === `#/${section}`) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
   pages[current]();
@@ -756,8 +865,38 @@ function route() {
 // Loads the data and shows the first page once a user is signed in.
 async function start() {
   data = await api.load();
+  $('#profile-name').textContent = user.full_name || 'Workshop user';
+  $('#profile-role').textContent = user.role;
   $('#nav').hidden = false;
+  $('#profile').hidden = false;
   route();
+}
+
+async function signOut() {
+  await api.signOut();
+  data = null;
+  user = null;
+  signIn();
+}
+
+// Opens the account dialog. Demo mode has no accounts, so there is nothing to sign out of.
+function openAccount() {
+  dialog.innerHTML = html`
+    <h2>Account</h2>
+    <p>${user.full_name || 'Workshop user'}<br><small>${user.role}</small></p>
+    <div class="actions">
+      ${api.demo ? '' : html`<button type="button" data-signout>Sign out</button>`}
+      <button type="button" class="secondary" data-close>Close</button>
+    </div>`;
+
+  $('[data-close]', dialog).onclick = () => dialog.close();
+  if (!api.demo) {
+    $('[data-signout]', dialog).onclick = () => {
+      dialog.close();
+      signOut();
+    };
+  }
+  dialog.showModal();
 }
 
 window.addEventListener('hashchange', () => {
@@ -766,17 +905,11 @@ window.addEventListener('hashchange', () => {
   route();
 });
 
-$('#signout').onclick = async () => {
-  await api.signOut();
-  data = null;
-  user = null;
-  signIn();
-};
+$('#settings').onclick = openAccount;
 
 try {
   api = await createApi();
   $('#demo').hidden = !api.demo;
-  $('#signout').hidden = api.demo;
   user = await api.currentUser();
   if (user) await start();
   else signIn();

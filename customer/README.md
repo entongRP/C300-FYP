@@ -2,7 +2,9 @@
 
 Mobile-first HTML, CSS and JavaScript screens based on the supplied DriveSync Figma screenshots.
 
-The preview includes My Vehicles, vehicle editing and overview, Service Booklet with a calendar, appointment booking, maintenance reminders, profile management and a scripted chat demo. Welcome, login and registration are visual previews accessible from the menu on a detail page.
+The preview opens with a DriveSync splash screen, followed by the app overview. Log in and Sign up open the matching visual previews. Use their preview buttons to enter the customer demo. The overview is also available from the menu on a detail page.
+
+The customer demo includes My Vehicles, vehicle editing and overview, Service Booklet with a calendar, appointment booking, maintenance reminders, profile management and scripted chat.
 
 ## Run locally
 

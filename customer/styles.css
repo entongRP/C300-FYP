@@ -62,14 +62,29 @@ label { display: grid; gap: 4px; font-weight: 600; font-size: 12px; }
 .menu { position: absolute; z-index: 3; right: 12px; top: 40px; background: white; box-shadow: 0 5px 20px #0002; }
 .notice { color: var(--muted); font-size: 11px; text-align: center; margin: 10px 0; }
 .chat-bubble { background: #eceef0; padding: 10px; border-radius: 10px; }
-.welcome { text-align: center; padding: 50px 0 20px; }
-.logo { display: grid; place-items: center; width: 88px; height: 88px; margin: 0 auto 14px; border-radius: 20px; color: #0089ff; border: 6px solid #69ed35; box-shadow: 0 3px 10px #0003; }
-.logo .icon { width: 44px; height: 44px; }
+.logo { display: grid; place-items: center; width: 96px; height: 96px; margin: 0 auto 18px; }
+.logo svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 3px #0003); }
+.logo-tile { width: 108px; height: 108px; padding: 7px; border-radius: 22px; background: white; box-shadow: 0 0 12px #0007, inset 0 0 7px #0003; }
 .wordmark { color: #192443; font-size: 28px; }
 .wordmark span:last-child { color: #0089ff; }
-.entry-screen .screen-content { background: #192443; color: white; }
-.entry-screen .wordmark { color: white; }
-.entry-fields { text-align: left; }
+.entry-screen .screen-content { display: flex; flex-direction: column; background: #fafafa; }
+.entry-screen main { display: flex; flex: 1; flex-direction: column; width: 100%; padding: 16px 22px 20px; }
+.splash-screen .screen-content { background: radial-gradient(ellipse at 50% 47%, #354367, #192443 55%); color: white; }
+.splash-screen .wordmark { color: white; }
+.splash, .overview { display: flex; flex: 1; flex-direction: column; justify-content: center; align-items: center; gap: 12px; text-align: center; }
+.overview { padding-bottom: 8%; }
+.overview .primary { margin-top: 4px; }
+.overview .notice { margin: 0; }
+.text-link { min-height: 0; border: 0; background: transparent; padding: 0; font-size: inherit; font-weight: 700; color: inherit; }
+.account-page { display: flex; flex: 1; flex-direction: column; padding-top: 8%; }
+.account-page h1 { font-size: 23px; }
+.account-page > .muted { margin: 8px 0 20px; }
+.entry-fields { gap: 12px; }
+.entry-field small { display: block; margin-bottom: 4px; color: #343b44; }
+.field-preview { background: #eff0f2; border: 1px solid var(--line); border-radius: 8px; padding: 11px; font-size: 13px; color: #7b8794; }
+.account-page .primary { margin-top: 14px; }
+.forgot { align-self: flex-end; margin-top: 8px; font-size: 11px; }
+.account-footer { margin-top: auto; padding-top: 20px; text-align: center; color: var(--muted); font-size: 12px; }
 @media (min-width: 600px) {
   body { height: 100dvh; overflow: hidden; background: radial-gradient(ellipse at top, #e2eaf5, #c8d4e4); }
   .phone { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(var(--preview-scale, 1)); width: 400px; height: 840px; padding: 9px; border: 1px solid #424956; border-radius: 46px; background: #161b24; box-shadow: 0 12px 36px #18263b40; }

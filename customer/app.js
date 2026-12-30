@@ -297,38 +297,70 @@ function chat() {
     input.value = '';
   };
 }
-function welcome() {
-  const node = el('div', undefined, 'welcome stack');
-  const logo = el('div', undefined, 'logo');
-  logo.append(icon('logo'));
+function brandLogo(tile = false) {
+  const logo = el('div', undefined, 'logo' + (tile ? ' logo-tile' : ''));
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 80 80');
+  svg.setAttribute('aria-hidden', 'true');
+  const arrow = document.createElementNS(ns, 'path');
+  arrow.setAttribute('fill', '#63e835');
+  arrow.setAttribute('d', 'M14 30A29 29 0 0 1 65 27l6-3-5 17-14-11 7-1A22 22 0 0 0 20 33zM66 50A29 29 0 0 1 15 53l-6 3 5-17 14 11-7 1a22 22 0 0 0 39-4z');
+  const tool = document.createElementNS(ns, 'path');
+  tool.setAttribute('fill', '#0089ff');
+  tool.setAttribute('d', 'M32 23a9 9 0 0 0-6 15l-1 19a4 4 0 0 0 8 0l-1-19a9 9 0 0 0 6-12l-6 7-5-5 6-6zM36 41h8l5-7h10l6 9v9h-5a5 5 0 0 1-10 0H36zm12 1h14l-4-5h-8z');
+  svg.append(arrow, tool);
+  logo.append(svg);
+  return logo;
+}
+function brandName() {
   const brand = el('h1', undefined, 'wordmark');
   brand.append(el('span', 'Drive'), el('span', 'Sync'));
-  node.append(logo, brand, routeBtn('Log in', 'login', 'primary wide'), routeBtn('Sign up', 'register', 'wide'), routeBtn('Explore customer demo', 'home', 'wide'));
+  return brand;
+}
+function splash() {
+  const node = el('div', undefined, 'splash');
+  node.append(brandLogo(true), brandName());
+  main.append(node);
+  setTimeout(() => {
+    if (!location.hash || location.hash === '#/splash') go('welcome');
+  }, 1800);
+}
+function welcome() {
+  const node = el('div', undefined, 'welcome overview');
+  node.append(brandLogo(true), brandName(), routeBtn('Log In', 'login', 'primary wide'));
+  const signup = el('p', "Don't have an account? ", 'notice');
+  signup.append(btn('Sign Up', () => go('register'), 'text-link'));
+  node.append(signup, routeBtn('Explore customer demo', 'home', 'text-link'));
   main.append(node);
 }
 function entry(register) {
-  const node = el('div', undefined, 'welcome stack');
-  const logo = el('div', undefined, 'logo');
-  logo.append(icon('logo'));
-  node.append(logo, el('h1', register ? 'Create an account' : 'Log in'),
+  const node = el('div', undefined, 'account-page');
+  node.append(brandLogo(), el('h1', register ? 'Create an account' : 'Log in'),
     el('p', register ? 'Start your journey with us today. Enter your details below to register.' : 'Welcome back. Please enter your details.', 'muted'));
   const preview = el('div', undefined, 'stack entry-fields');
-  [['Email address', 'name@example.com'], ['Password', 'Create a password']].forEach(([label, placeholder]) => {
-    const row = el('div');
-    row.append(el('small', label), el('div', placeholder, 'detail-row muted'));
+  [['Email address', 'name@example.com'], ['Password', register ? 'Create a password' : '••••••••']].forEach(([label, placeholder]) => {
+    const row = el('div', undefined, 'entry-field');
+    row.append(el('small', label), el('div', placeholder, 'field-preview'));
     preview.append(row);
   });
-  node.append(preview, el('p', 'Account screens are previews. Continue to explore the demo.', 'muted'),
-    routeBtn('Continue to demo', 'home', 'primary wide'), routeBtn(register ? 'Log in' : 'Sign up', register ? 'login' : 'register'));
+  node.append(preview);
+  if (!register) node.append(btn('Forgot password?', () => go('account-help'), 'text-link forgot'));
+  node.append(routeBtn(register ? 'Register now' : 'Log in', 'home', 'primary wide'),
+    el('p', 'Operating hours are from 09:00AM - 08:00PM.', 'notice'),
+    el('p', 'Visual preview · Button opens the customer demo.', 'notice'));
+  const footer = el('p', register ? 'Already have an account? ' : "Don't have an account? ", 'account-footer');
+  footer.append(btn(register ? 'Log in' : 'Sign up', () => go(register ? 'login' : 'register'), 'text-link'));
+  node.append(footer);
   main.append(node);
 }
 function render() {
-  const [page = 'home', id] = (location.hash.replace('#/', '') || 'home').split('/');
+  const [page = 'splash', id] = (location.hash.replace('#/', '') || 'splash').split('/');
   main.replaceChildren();
   toolbar.replaceChildren();
   document.querySelector('#scroll').scrollTop = 0;
-  const entryPage = ['welcome','login','register'].includes(page);
-  document.querySelector('.screen').classList.toggle('entry-screen', page === 'welcome');
+  const entryPage = ['splash','welcome','login','register','account-help'].includes(page);
+  document.querySelector('.screen').classList.toggle('entry-screen', entryPage);
+  document.querySelector('.screen').classList.toggle('splash-screen', page === 'splash');
   tabs.hidden = entryPage;
   if (!['home','profile'].includes(page) && !entryPage) {
     toolbar.append(btn('← Back', () => { if (history.length > 1) history.back(); else go('home'); }));
@@ -358,7 +390,8 @@ function render() {
     home, vehicles: () => { heading('Car Overview'); const v = customer.vehicles.find(x => x.primary); if (v) vehiclePage(v.id); else home(); },
     vehicle: () => vehiclePage(id), edit: () => editVehicle(id), add: () => editVehicle(),
     booklet, booking: () => booking(id), reminders, 'reminder-add': () => reminderForm(), 'reminder-edit': () => reminderForm(id),
-    profile, 'profile-edit': profileEdit, chat, welcome, login: () => entry(false), register: () => entry(true)
+    profile, 'profile-edit': profileEdit, chat, splash, welcome, login: () => entry(false), register: () => entry(true),
+    'account-help': () => { heading('Forgot password?', 'Account recovery is a visual preview.'); main.append(routeBtn('Back to log in', 'login', 'primary wide')); }
   };
   (Object.hasOwn(pages, page) ? pages[page] : home)();
 }

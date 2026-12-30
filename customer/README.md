@@ -1,6 +1,6 @@
-# Customer website
+# Customer mobile website
 
-This starter contains customer pages using plain HTML, CSS and JavaScript.
+This starter contains mobile-first customer pages using plain HTML, CSS and JavaScript. It uses a fixed bottom navigation bar, touch-sized controls and a single column layout that also works on larger screens. It runs in a mobile browser.
 
 - `index.html` contains the page layout and navigation.
 - `styles.css` contains the visual styles.

@@ -64,6 +64,7 @@ function home() {
   main.append(element('h2', `Welcome, ${customer.name}`));
   const primary = customer.vehicles.find((v) => v.primary);
   const section = card('Primary vehicle', primary ? [primary.name, primary.plate, `${primary.mileage} km`] : ['No primary vehicle yet.']);
+  section.classList.add('hero');
   link(section, 'Manage vehicles', 'vehicles');
   const shortcuts = card('Quick links');
   link(shortcuts, 'Service booklet', 'booklet');
@@ -170,9 +171,10 @@ function missing() {
 function render() {
   const path = location.hash.replace(/^#\/?/, '') || 'home';
   const [page, id] = path.split('/');
+  const activePage = ['vehicle', 'edit'].includes(page) ? 'vehicles' : page;
   main.replaceChildren();
   document.querySelectorAll('nav a').forEach((a) => {
-    if (a.hash === `#/${page}`) a.setAttribute('aria-current', 'page');
+    if (a.hash === `#/${activePage}`) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
   const pages = { home, vehicles, booklet, booking, reminders, profile, vehicle: () => vehiclePage(id), edit: () => {
@@ -183,5 +185,8 @@ function render() {
   (pages[page] ?? missing)();
 }
 
-window.addEventListener('hashchange', render);
+window.addEventListener('hashchange', () => {
+  render();
+  window.scrollTo(0, 0);
+});
 render();

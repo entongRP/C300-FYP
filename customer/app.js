@@ -323,7 +323,7 @@ function splash() {
   main.append(node);
   setTimeout(() => {
     if (!location.hash || location.hash === '#/splash') go('welcome');
-  }, 1800);
+  }, 5000);
 }
 function welcome() {
   const node = el('div', undefined, 'welcome overview');

@@ -6,7 +6,7 @@ import { config } from './config.js';
 async function createLiveApi() {
   // Loaded only when needed, so demo mode does not download the library.
   const { createClient } = await import(
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/+esm'
   );
   const db = createClient(config.supabaseUrl, config.publishableKey);
 

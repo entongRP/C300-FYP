@@ -1,4 +1,19 @@
 import { customer } from './data.js';
+import * as api from './api.js';
+
+let signedIn = false;
+async function persist(action, destination) {
+  try {
+    await action();
+    await api.load();
+    if (destination) go(destination);
+    else render();
+    return true;
+  } catch (error) {
+    alert(error.message || 'Could not save changes.');
+    return false;
+  }
+}
 
 const main = document.querySelector('#main');
 const toolbar = document.querySelector('#toolbar');
@@ -70,7 +85,7 @@ function img(cls) {
   image.alt = 'Illustration of a sports car';
   return image;
 }
-function vehicle(id) { return customer.vehicles.find(v => v.id === Number(id)); }
+function vehicle(id) { return customer.vehicles.find(v => String(v.id) === String(id)); }
 function field(parent, label, value = '', type = 'text', options) {
   const wrap = el('label', label);
   const input = el(options ? 'select' : 'input');
@@ -111,6 +126,7 @@ function home() {
     c.append(info);
     actions(c, routeBtn('View', 'vehicle/' + v.id, 'small'), routeBtn('Edit', 'edit/' + v.id, 'small'),
       ...(!v.primary ? [btn('Set as primary', () => {
+        if (!api.demo) return persist(() => api.primary(v.id));
         customer.vehicles.forEach(x => { x.primary = x.id === v.id; }); render();
       }, 'small')] : []));
   });
@@ -123,10 +139,12 @@ function editVehicle(id) {
     const name = field(form, 'Make and model', v?.name || '');
     const plate = field(form, 'Plate number', v?.plate || '');
     const year = field(form, 'Year', v?.year || 2026, 'number');
-    const warranty = field(form, 'Warranty', v?.warranty || 'Not specified');
+    const warranty = api.demo ? field(form, 'Warranty', v?.warranty || 'Not specified') : null;
     const mileage = field(form, 'Mileage (km)', v?.mileage || 0, 'number');
     return () => {
-      const values = { name: name.value, plate: plate.value, year: Number(year.value), warranty: warranty.value, mileage: Number(mileage.value) };
+      const values = { name: name.value, plate: plate.value, year: Number(year.value), mileage: Number(mileage.value) };
+      if (!api.demo) return persist(() => api.saveVehicle(v?.id, values), 'home');
+      values.warranty = warranty.value;
       if (v) Object.assign(v, values);
       else customer.vehicles.push({ ...values, id: Math.max(0, ...customer.vehicles.map(x => x.id)) + 1, primary: !customer.vehicles.length });
       go('home');
@@ -196,13 +214,13 @@ function reminders() {
   const s = section('Reminder overview');
   const c = card(s);
   c.append(el('p', customer.reminders.filter(r => !r.complete).length + ' active reminders'));
-  const list = section('Upcoming reminders', routeBtn('＋ Add', 'reminder-add', 'small'));
+  const list = section('Upcoming reminders', api.demo ? routeBtn('＋ Add', 'reminder-add', 'small') : null);
   customer.reminders.forEach(r => {
     const item = card(list);
     const row = el('div', undefined, 'row');
     row.append(el('h3', r.title), badge(r.complete ? 'Complete' : 'Upcoming', r.complete ? 'green' : 'orange'));
     item.append(row, el('p', vehicle(r.vehicleId)?.name || 'Vehicle', 'muted'), el('p', r.date, 'muted'));
-    if (!r.complete) actions(item, routeBtn('Edit', 'reminder-edit/' + r.id, 'small'),
+    if (api.demo && !r.complete) actions(item, routeBtn('Edit', 'reminder-edit/' + r.id, 'small'),
       btn('Snooze 7 days', () => {
         const d = new Date(r.date + 'T12:00:00'); d.setDate(d.getDate() + 7); r.date = dateKey(d); render();
       }, 'small'), btn('Complete', () => { r.complete = true; render(); }, 'small green'));
@@ -210,7 +228,7 @@ function reminders() {
 }
 function reminderForm(id) {
   if (!customer.vehicles.length) return heading('Add a vehicle first');
-  const r = customer.reminders.find(x => x.id === Number(id));
+  const r = customer.reminders.find(x => String(x.id) === String(id));
   formBox(r ? 'Edit Reminder' : 'Add Reminder', form => {
     const title = field(form, 'Reminder name', r?.title || '');
     const car = field(form, 'Vehicle', r?.vehicleId || customer.vehicles[0].id, 'text', customer.vehicles.map(v => [v.id, v.name]));
@@ -225,13 +243,17 @@ function reminderForm(id) {
 }
 function profile() {
   heading('Profile', 'Manage your personal details and account information.');
+  if (!api.demo) main.append(btn('Sign out', async () => {
+    try { await api.signOut(); signedIn = false; go('welcome'); }
+    catch (error) { alert(error.message); }
+  }, 'small'));
   const c = card(main, 'vehicle-info');
   c.append(el('div', customer.name.split(' ').map(x => x[0]).join('').slice(0, 2), 'avatar'));
   const info = el('div', undefined, 'details');
   info.append(el('h2', customer.name), el('p', customer.email, 'muted'));
   c.append(info);
   const s = section('Personal details', routeBtn('Edit', 'profile-edit', 'small'));
-  [['Name', customer.name], ['Email', customer.email], ['Contact number', customer.phone], ['Gender', customer.gender], ['Address', customer.address]].forEach(([key, value]) => {
+  [['Name', customer.name], ['Email', customer.email], ['Contact number', customer.phone], ...(api.demo ? [['Gender', customer.gender], ['Address', customer.address]] : [])].forEach(([key, value]) => {
     const row = el('div', undefined, 'detail-row');
     row.append(el('span', key, 'muted'), el('span', value));
     s.append(row);
@@ -242,10 +264,13 @@ function profile() {
 function profileEdit() {
   formBox('Edit Profile', form => {
     const inputs = {};
-    [['name','Name'],['email','Email'],['phone','Contact number'],['gender','Gender'],['address','Address']].forEach(([key, label]) => {
+    [['name','Name'],['email','Email'],['phone','Contact number'], ...(api.demo ? [['gender','Gender'],['address','Address']] : [])].forEach(([key, label]) => {
       inputs[key] = field(form, label, customer[key], key === 'email' ? 'email' : 'text');
     });
-    return () => { Object.entries(inputs).forEach(([key, input]) => { customer[key] = input.value; }); go('profile'); };
+    return () => {
+      if (!api.demo) return persist(() => api.saveProfile(Object.fromEntries(Object.entries(inputs).map(([k, v]) => [k, v.value]))), 'profile');
+      Object.entries(inputs).forEach(([key, input]) => { customer[key] = input.value; }); go('profile');
+    };
   });
 }
 function booking(id) {
@@ -257,8 +282,8 @@ function booking(id) {
   const car = field(c, 'Vehicle', id || customer.vehicles[0].id, 'text', customer.vehicles.map(v => [v.id, v.name]));
   const details = card(form, 'stack');
   details.append(el('h2', 'Booking details'));
-  const workshop = field(details, 'Workshop', 'DriveSync', 'text', [['DriveSync','DriveSync'],['Quick Tyre Centre','Quick Tyre Centre']]);
-  const service = field(details, 'Service', 'Oil change & inspection', 'text', ['Oil change & inspection','Tyre rotation','Brake inspection','General service'].map(x => [x,x]));
+  const workshop = field(details, 'Workshop', 'DriveSync', 'text', api.demo ? [['DriveSync','DriveSync'],['Quick Tyre Centre','Quick Tyre Centre']] : [['DriveSync','DriveSync']]);
+  const service = field(details, 'Service', api.demo ? 'Oil change & inspection' : customer.serviceTypes?.[0]?.id, 'text', api.demo ? ['Oil change & inspection','Tyre rotation','Brake inspection','General service'].map(x => [x,x]) : (customer.serviceTypes || []).map(t => [t.id,t.name]));
   const date = field(details, 'Date', '', 'date');
   date.min = dateKey(new Date());
   const time = field(details, 'Time slot', '09:00', 'text', ['09:00','09:30','11:00','13:30','14:00'].map(x => [x,x]));
@@ -272,6 +297,7 @@ function booking(id) {
   form.append(el('button', 'Confirm booking', 'btn primary wide'));
   form.onsubmit = e => {
     e.preventDefault();
+    if (!api.demo) return persist(() => api.book(car.value, service.value, date.value, time.value), 'booklet');
     customer.bookings.push({ vehicleId: Number(car.value), type: service.value, workshop: workshop.value, date: date.value + 'T' + time.value, status: 'Pending' });
     go('booklet');
   };
@@ -327,13 +353,42 @@ function splash() {
 }
 function welcome() {
   const node = el('div', undefined, 'welcome overview');
-  node.append(brandLogo(true), brandName(), routeBtn('Log In', 'login', 'primary wide'));
+  node.append(brandLogo(true), brandName(), routeBtn(signedIn ? 'Open customer page' : 'Log In', signedIn ? 'home' : 'login', 'primary wide'));
   const signup = el('p', "Don't have an account? ", 'notice');
   signup.append(btn('Sign Up', () => go('register'), 'text-link'));
-  node.append(signup, routeBtn('Explore customer demo', 'home', 'text-link'));
+  if (!signedIn) node.append(signup);
+  if (api.demo) node.append(routeBtn('Explore customer demo', 'home', 'text-link'));
   main.append(node);
 }
 function entry(register) {
+  if (!api.demo) {
+    const node = el('div', undefined, 'account-page');
+    node.append(brandLogo(), el('h1', register ? 'Create an account' : 'Log in'));
+    const form = el('form', undefined, 'stack entry-fields');
+    const email = field(form, 'Email address', '', 'email');
+    const password = field(form, 'Password', '', 'password');
+    password.minLength = 6;
+    password.autocomplete = register ? 'new-password' : 'current-password';
+    email.autocomplete = 'email';
+    const message = el('p', '', 'notice');
+    message.setAttribute('role', 'alert');
+    const submit = el('button', register ? 'Register now' : 'Log in', 'btn primary wide');
+    form.append(message, submit);
+    form.onsubmit = async e => {
+      e.preventDefault();
+      submit.disabled = true;
+      try {
+        signedIn = await api.authenticate(email.value, password.value, register);
+        if (!signedIn) { message.textContent = 'Check your email to confirm your account, then log in.'; return; }
+        await api.load();
+        go('home');
+      } catch (error) { message.textContent = error.message; }
+      finally { submit.disabled = false; }
+    };
+    node.append(form, btn(register ? 'Log in' : 'Create an account', () => go(register ? 'login' : 'register'), 'text-link'));
+    main.append(node);
+    return;
+  }
   const node = el('div', undefined, 'account-page');
   node.append(brandLogo(), el('h1', register ? 'Create an account' : 'Log in'),
     el('p', register ? 'Start your journey with us today. Enter your details below to register.' : 'Welcome back. Please enter your details.', 'muted'));
@@ -354,7 +409,9 @@ function entry(register) {
   main.append(node);
 }
 function render() {
-  const [page = 'splash', id] = (location.hash.replace('#/', '') || 'splash').split('/');
+  let [page = 'splash', id] = (location.hash.replace('#/', '') || 'splash').split('/');
+  if (!api.demo && !signedIn && !['splash','welcome','login','register','account-help'].includes(page)) page = 'login';
+  if (!api.demo && ['reminder-add','reminder-edit'].includes(page)) page = 'reminders';
   main.replaceChildren();
   toolbar.replaceChildren();
   document.querySelector('#scroll').scrollTop = 0;
@@ -403,4 +460,13 @@ function fitPreview() {
 }
 window.addEventListener('resize', fitPreview);
 fitPreview();
+if (!api.demo) {
+  try {
+    signedIn = await api.session();
+    if (signedIn) await api.load();
+  } catch (error) {
+    signedIn = false;
+    console.error('Supabase startup failed', error);
+  }
+}
 render();

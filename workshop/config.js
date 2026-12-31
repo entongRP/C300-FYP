@@ -1,7 +1,5 @@
-// Leave publishableKey empty to run in demo mode with sample data.
-// To use the live database, paste the PUBLISHABLE key from the Supabase dashboard.
-// Never put a secret or service-role key here: everyone who opens the site can read this file.
+// Publishable keys are safe for browser use. Never put secret or service-role keys here.
 export const config = {
   supabaseUrl: 'https://fjajtlrkzhkonfjsziny.supabase.co',
-  publishableKey: '',
+  publishableKey: 'sb_publishable_S7j8nwc2zS3WyWg_ty27jw_gBjflQtJ',
 };

@@ -325,17 +325,10 @@ function chat() {
 }
 function brandLogo(tile = false) {
   const logo = el('div', undefined, 'logo' + (tile ? ' logo-tile' : ''));
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 80 80');
-  svg.setAttribute('aria-hidden', 'true');
-  const arrow = document.createElementNS(ns, 'path');
-  arrow.setAttribute('fill', '#63e835');
-  arrow.setAttribute('d', 'M14 30A29 29 0 0 1 65 27l6-3-5 17-14-11 7-1A22 22 0 0 0 20 33zM66 50A29 29 0 0 1 15 53l-6 3 5-17 14 11-7 1a22 22 0 0 0 39-4z');
-  const tool = document.createElementNS(ns, 'path');
-  tool.setAttribute('fill', '#0089ff');
-  tool.setAttribute('d', 'M32 23a9 9 0 0 0-6 15l-1 19a4 4 0 0 0 8 0l-1-19a9 9 0 0 0 6-12l-6 7-5-5 6-6zM36 41h8l5-7h10l6 9v9h-5a5 5 0 0 1-10 0H36zm12 1h14l-4-5h-8z');
-  svg.append(arrow, tool);
-  logo.append(svg);
+  const image = el('img');
+  image.src = 'drivesync-logo.png';
+  image.alt = '';
+  logo.append(image);
   return logo;
 }
 function brandName() {
